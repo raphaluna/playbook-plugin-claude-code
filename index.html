@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia Completo de Plugins Claude — Rapha Luna</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #16161f;
+    --border: #1e1e2e;
+    --accent: #7c6af7;
+    --accent2: #4fd1c5;
+    --accent3: #f6ad55;
+    --text: #e2e2f0;
+    --text-muted: #7878a0;
+    --text-faint: #3a3a5c;
+    --high: #48bb78;
+    --mid: #f6ad55;
+    --low: #718096;
+    --danger: #fc8181;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── SIDEBAR NAV ── */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 32px 0;
+    overflow-y: auto;
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .sidebar-logo .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .sidebar-logo .logo-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .nav-section {
+    padding: 0 16px;
+    margin-bottom: 8px;
+  }
+
+  .nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    padding: 8px 8px 6px;
+  }
+
+  .nav-link {
+    display: block;
+    padding: 7px 8px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    border-radius: 6px;
+    transition: all 0.15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nav-link:hover {
+    color: var(--text);
+    background: var(--border);
+  }
+
+  .nav-link.active {
+    color: var(--accent);
+    background: rgba(124,106,247,0.1);
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    margin-left: 240px;
+    min-height: 100vh;
+    position: relative; z-index: 1;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 80px 64px 64px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(124,106,247,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(36px, 4vw, 56px);
+    line-height: 1.05;
+    color: #fff;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 span {
+    color: var(--accent);
+  }
+
+  .hero-desc {
+    max-width: 600px;
+    color: var(--text-muted);
+    font-size: 16px;
+    line-height: 1.65;
+    margin-bottom: 32px;
+  }
+
+  .hero-meta {
+    display: flex; gap: 32px; flex-wrap: wrap;
+  }
+
+  .hero-meta-item {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+
+  .hero-meta-value {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: #fff;
+  }
+
+  .hero-meta-label {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ── SECTION ── */
+  .section {
+    padding: 64px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section:last-child { border-bottom: none; }
+
+  .section-header {
+    margin-bottom: 40px;
+  }
+
+  .section-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+
+  .section-desc {
+    color: var(--text-muted);
+    max-width: 680px;
+  }
+
+  /* ── PLUGIN CARD ── */
+  .plugin-grid {
+    display: grid;
+    gap: 2px;
+  }
+
+  .plugin-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .plugin-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 28px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .plugin-header:hover { background: var(--surface2); }
+
+  .plugin-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-faint);
+    width: 28px;
+  }
+
+  .plugin-title-group { min-width: 0; }
+
+  .plugin-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: #fff;
+    display: flex; align-items: center; gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .plugin-maker {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .plugin-meta {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+  }
+
+  .installs {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* PRIORITY BADGES */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .badge-high { background: rgba(72,187,120,0.15); color: var(--high); border: 1px solid rgba(72,187,120,0.3); }
+  .badge-mid  { background: rgba(246,173,85,0.15);  color: var(--mid);  border: 1px solid rgba(246,173,85,0.3); }
+  .badge-low  { background: rgba(113,128,150,0.15); color: var(--low);  border: 1px solid rgba(113,128,150,0.3); }
+  .badge-no   { background: rgba(252,129,129,0.1);  color: var(--danger); border: 1px solid rgba(252,129,129,0.2); }
+  .badge-partner { background: rgba(79,209,197,0.12); color: var(--accent2); border: 1px solid rgba(79,209,197,0.25); }
+
+  .plugin-body {
+    padding: 0 28px 28px 72px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .plugin-body.full { grid-template-columns: 1fr; }
+
+  .info-block { }
+
+  .info-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 8px;
+  }
+
+  .info-text {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .cmd-list {
+    display: flex; flex-direction: column; gap: 6px;
+  }
+
+  .cmd {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  .examples-list {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .example-item {
+    background: var(--bg);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ── FULL TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead tr {
+    background: var(--surface2);
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  td.name {
+    font-weight: 600;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* ── CONFIG GUIDE ── */
+  .config-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .config-card-header {
+    padding: 20px 24px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 14px;
+  }
+
+  .config-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .config-card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #fff;
+  }
+
+  .config-card-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .config-card-body {
+    padding: 24px;
+  }
+
+  .config-step {
+    display: flex; gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .config-step:last-child { margin-bottom: 0; }
+
+  .step-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: rgba(124,106,247,0.2);
+    border: 1px solid rgba(124,106,247,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .step-content { flex: 1; }
+
+  .step-title {
+    font-weight: 600;
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .step-desc {
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: #a8b4d8;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+
+  .code-block .comment { color: var(--text-faint); }
+  .code-block .key { color: var(--accent2); }
+  .code-block .cmd { color: var(--accent); font-style: normal; border: none; background: none; padding: 0; font-family: inherit; display: inline; }
+
+  /* ── WEEKLY FLOW ── */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .day-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .day-task {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    padding-left: 12px;
+    border-left: 2px solid var(--border);
+    line-height: 1.5;
+  }
+
+  /* ── CHECKLIST ── */
+  .checklist {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .check-box {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .check-week {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    padding: 16px 0 8px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    display: flex; gap: 12px;
+    font-size: 13px;
+  }
+
+  .callout-info {
+    background: rgba(124,106,247,0.1);
+    border: 1px solid rgba(124,106,247,0.2);
+    color: #b4adff;
+  }
+
+  .callout-tip {
+    background: rgba(72,187,120,0.08);
+    border: 1px solid rgba(72,187,120,0.2);
+    color: #9ae6b4;
+  }
+
+  .callout-icon { flex-shrink: 0; font-size: 16px; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 40px 64px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px;
+  }
+
+  .footer-brand {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .footer-meta {
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 32px 0;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+    .hero, .section { padding: 40px 24px; }
+    footer { padding: 32px 24px; }
+    .plugin-body { grid-template-columns: 1fr; padding-left: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">Claude Plugins</div>
+    <div class="logo-sub">Guia Completo · Rapha Luna</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Visão Geral</div>
+    <a href="#intro" class="nav-link">Introdução</a>
+    <a href="#o-que-sao" class="nav-link">O que são plugins</a>
+    <a href="#todos" class="nav-link">Todos os plugins</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Prioridade Alta</div>
+    <a href="#productivity" class="nav-link">Productivity</a>
+    <a href="#marketing" class="nav-link">Marketing</a>
+    <a href="#brand-voice" class="nav-link">Brand Voice</a>
+    <a href="#sales" class="nav-link">Sales</a>
+    <a href="#design" class="nav-link">Design</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Prioridade Média</div>
+    <a href="#finance" class="nav-link">Finance</a>
+    <a href="#data" class="nav-link">Data</a>
+    <a href="#operations" class="nav-link">Operations</a>
+    <a href="#customer-support" class="nav-link">Customer Support</a>
+    <a href="#enterprise-search" class="nav-link">Enterprise Search</a>
+    <a href="#product-mgmt" class="nav-link">Product Management</a>
+    <a href="#pdf-viewer" class="nav-link">PDF Viewer</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Outros</div>
+    <a href="#legal" class="nav-link">Legal</a>
+    <a href="#hr" class="nav-link">Human Resources</a>
+    <a href="#engineering" class="nav-link">Engineering</a>
+    <a href="#apollo" class="nav-link">Apollo</a>
+    <a href="#common-room" class="nav-link">Common Room</a>
+    <a href="#slack" class="nav-link">Slack by Salesforce</a>
+    <a href="#bio" class="nav-link">Bio Research</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Guia de Configuração</div>
+    <a href="#config-global" class="nav-link">Config. Global</a>
+    <a href="#config-productivity" class="nav-link">Productivity</a>
+    <a href="#config-marketing" class="nav-link">Marketing</a>
+    <a href="#config-brand" class="nav-link">Brand Voice</a>
+    <a href="#config-sales" class="nav-link">Sales</a>
+    <a href="#config-design" class="nav-link">Design</a>
+    <a href="#fluxo" class="nav-link">Fluxo Semanal</a>
+    <a href="#checklist" class="nav-link">Checklist</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- HERO -->
+  <section class="hero" id="intro">
+    <div class="hero-eyebrow">Claude Cowork · Anthropic &amp; Parceiros</div>
+    <h1>Guia Completo de<br><span>Plugins Claude</span></h1>
+    <p class="hero-desc">Documentação detalhada de todos os plugins disponíveis no diretório do Claude Cowork — com funcionalidades, comandos, exemplos práticos e guia de configuração para consultoria de IA.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="hero-meta-value">19</span>
+        <span class="hero-meta-label">Plugins documentados</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-value">5</span>
+        <span class="hero-meta-label">Stack recomendado</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-value">Abril 2026</span>
+        <span class="hero-meta-label">Última atualização</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- O QUE SÃO PLUGINS -->
+  <section class="section" id="o-que-sao">
+    <div class="section-header">
+      <div class="section-eyebrow">Contexto</div>
+      <div class="section-title">O que são plugins do Claude Cowork?</div>
+      <p class="section-desc">Plugins são pacotes modulares que transformam o Claude em um especialista configurado para uma função específica do negócio — com habilidades, comandos slash e integrações pré-configuradas.</p>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:16px; margin-bottom:28px;">
+      <div class="day-card">
+        <div class="day-name" style="color:var(--accent);">Skills</div>
+        <div class="day-task">Conhecimento de domínio que o Claude aplica automaticamente quando o contexto é relevante — sem precisar ser ativado manualmente.</div>
+      </div>
+      <div class="day-card">
+        <div class="day-name" style="color:var(--accent2);">Slash Commands</div>
+        <div class="day-task">Ações explícitas que você dispara com /comando. Executam fluxos completos e estruturados em um único clique.</div>
+      </div>
+      <div class="day-card">
+        <div class="day-name" style="color:var(--accent3);">Connectors (MCP)</div>
+        <div class="day-task">Integrações com ferramentas externas via Model Context Protocol. Conectam o Claude a CRMs, planilhas, e-mails, bases de dados e muito mais.</div>
+      </div>
+      <div class="day-card">
+        <div class="day-name" style="color:var(--high);">Sub-agents</div>
+        <div class="day-task">Agentes especializados dentro do plugin que podem ser orquestrados para tarefas complexas e multi-etapa.</div>
+      </div>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">💡</span>
+      <span>Todos os plugins da Anthropic são <strong>open source no GitHub</strong> (anthropics/knowledge-work-plugins), escritos em Markdown e JSON — editáveis sem necessidade de programação. Disponíveis para planos Pro, Team e Enterprise.</span>
+    </div>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">⚙️</span>
+      <span>Para instalar: abra o Claude Cowork desktop → Personalizar → Navegar por Plugins → clique em + no plugin desejado. Após instalar, clique em Personalizar para configurar com o contexto do seu negócio.</span>
+    </div>
+  </section>
+
+  <!-- TABELA GERAL -->
+  <section class="section" id="todos">
+    <div class="section-header">
+      <div class="section-eyebrow">Visão Geral</div>
+      <div class="section-title">Todos os 19 plugins do diretório</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Plugin</th>
+            <th>Criador</th>
+            <th>Instalações</th>
+            <th>Foco</th>
+            <th>Relevância</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td class="name">Productivity</td><td>Anthropic</td><td>383K</td><td>Tarefas, agenda, memória</td><td><span class="badge badge-high">⭐ Alta</span></td></tr>
+          <tr><td>2</td><td class="name">Marketing</td><td>Anthropic</td><td>290K</td><td>Conteúdo, campanhas, SEO</td><td><span class="badge badge-high">⭐ Alta</span></td></tr>
+          <tr><td>3</td><td class="name">Brand Voice</td><td>Tribe AI</td><td>183K</td><td>Voz de marca consistente</td><td><span class="badge badge-high">⭐ Alta</span></td></tr>
+          <tr><td>4</td><td class="name">Sales</td><td>Anthropic</td><td>190K</td><td>Prospecção, pipeline, outreach</td><td><span class="badge badge-high">⭐ Alta</span></td></tr>
+          <tr><td>5</td><td class="name">Design</td><td>Anthropic</td><td>349K</td><td>UX, acessibilidade, critique</td><td><span class="badge badge-high">⭐ Alta</span></td></tr>
+          <tr><td>6</td><td class="name">Finance</td><td>Anthropic</td><td>240K</td><td>Modelagem financeira, KPIs</td><td><span class="badge badge-mid">● Média</span></td></tr>
+          <tr><td>7</td><td class="name">Data</td><td>Anthropic</td><td>275K</td><td>SQL, dashboards, visualizações</td><td><span class="badge badge-mid">● Média</span></td></tr>
+          <tr><td>8</td><td class="name">Operations</td><td>Anthropic</td><td>205K</td><td>Processos, fornecedores</td><td><span class="badge badge-mid">● Média</span></td></tr>
+          <tr><td>9</td><td class="name">Customer Support</td><td>Anthropic</td><td>99K</td><td>Triagem, respostas, KB</td><td><span class="badge badge-mid">● Média</span></td></tr>
+          <tr><td>10</td><td class="name">Enterprise Search</td><td>Anthropic</td><td>150K</td><td>Busca unificada</td><td><span class="badge badge-mid">● Média</span></td></tr>
+          <tr><td>11</td><td class="name">Product Management</td><td>Anthropic</td><td>214K</td><td>Specs, roadmap, pesquisa</td><td><span class="badge badge-mid">● Média</span></td></tr>
+          <tr><td>12</td><td class="name">PDF Viewer</td><td>Anthropic</td><td>24K</td><td>Visualizar, anotar, assinar PDFs</td><td><span class="badge badge-mid">● Média</span></td></tr>
+          <tr><td>13</td><td class="name">Legal</td><td>Anthropic</td><td>199K</td><td>Contratos, NDAs, compliance</td><td><span class="badge badge-low">○ Baixa</span></td></tr>
+          <tr><td>14</td><td class="name">Human Resources</td><td>Anthropic</td><td>118K</td><td>Recrutamento, onboarding</td><td><span class="badge badge-low">○ Baixa</span></td></tr>
+          <tr><td>15</td><td class="name">Engineering</td><td>Anthropic</td><td>260K</td><td>Código, documentação técnica</td><td><span class="badge badge-low">○ Baixa</span></td></tr>
+          <tr><td>16</td><td class="name">Apollo</td><td>Apollo.io</td><td>81K</td><td>Prospecção B2B, enriquecimento</td><td><span class="badge badge-partner">Parceiro</span></td></tr>
+          <tr><td>17</td><td class="name">Common Room</td><td>Common Room</td><td>74K</td><td>Inteligência GTM</td><td><span class="badge badge-partner">Parceiro</span></td></tr>
+          <tr><td>18</td><td class="name">Slack by Salesforce</td><td>Salesforce</td><td>76K</td><td>Comunicação de equipe</td><td><span class="badge badge-low">○ Baixa</span></td></tr>
+          <tr><td>19</td><td class="name">Bio Research</td><td>Anthropic</td><td>19K</td><td>Pesquisa pré-clínica</td><td><span class="badge badge-no">✗ Irrelevante</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- PLUGINS PRIORIDADE ALTA -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">Stack Principal</div>
+      <div class="section-title">Plugins de Prioridade Alta</div>
+      <p class="section-desc">Os 5 plugins que geram retorno imediato para uma consultoria de IA. Instalação e configuração recomendadas nas primeiras duas semanas.</p>
+    </div>
+
+    <!-- PRODUCTIVITY -->
+    <div class="plugin-card" id="productivity">
+      <div class="plugin-header">
+        <div class="plugin-number">01</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Productivity <span class="badge badge-high">Alta Prioridade</span></div>
+          <div class="plugin-maker">Anthropic · 383K instalações</div>
+        </div>
+        <div class="plugin-meta">
+          <span class="installs">383.3K installs</span>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Gerencia tarefas, planeja o dia e constrói memória persistente do contexto de trabalho. O Claude aprende pessoas, projetos e terminologia específicos do usuário para agir como colega, não como chatbot genérico.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Como funciona</div>
+          <p class="info-text">Gerencia uma lista de tarefas em Markdown que lê, escreve e executa. Um sistema de memória em dois níveis (CLAUDE.md + pasta memory/) decodifica atalhos — diga "peça ao João fazer o relatório da Oracle" e o Claude sabe exatamente quem é, o quê é e qual projeto.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos principais</div>
+          <div class="cmd-list">
+            <span class="cmd">/productivity:start</span>
+            <span class="cmd">/productivity:update</span>
+            <span class="cmd">/productivity:update --comprehensive</span>
+          </div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Melhor forma de usar</div>
+          <p class="info-text">Conecte ao e-mail e calendário via MCP para descoberta automática de tarefas. Alimente o contexto com nomes de clientes, projetos ativos e terminologia interna. Use /update toda segunda para alinhar prioridades da semana.</p>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"Adiciona uma tarefa para enviar proposta para o cliente X até sexta, prioridade alta"</div>
+            <div class="example-item">"/productivity:update — me mostra o que está atrasado e o que posso remover da lista"</div>
+            <div class="example-item">"O que eu preciso fazer hoje? Me mostra o dashboard de tarefas com status de cada projeto"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MARKETING -->
+    <div class="plugin-card" id="marketing">
+      <div class="plugin-header">
+        <div class="plugin-number">02</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Marketing <span class="badge badge-high">Alta Prioridade</span></div>
+          <div class="plugin-maker">Anthropic · 290K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Cria conteúdo, planeja campanhas e analisa performance em canais de marketing. Mantém padrões de marca configurados e oferece comandos específicos para relatórios, SEO e sequências de e-mail.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Como funciona</div>
+          <p class="info-text">Comandos como /performance-report para relatórios de marketing, /seo-audit para auditorias de SEO e /email-sequence para sequências de nutrição. Conecta com Slack, Canva, Figma, HubSpot, Amplitude, Ahrefs e Klaviyo via MCP.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos principais</div>
+          <div class="cmd-list">
+            <span class="cmd">/marketing:performance-report</span>
+            <span class="cmd">/marketing:seo-audit</span>
+            <span class="cmd">/marketing:email-sequence</span>
+          </div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Melhor forma de usar</div>
+          <p class="info-text">Configure sua voz de marca e guia de estilo nas configurações locais para que o Claude aplique automaticamente seus padrões em todo conteúdo gerado. Combine com o Brand Voice para máxima consistência.</p>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"/marketing:performance-report — analisa os resultados das campanhas desse mês e identifica o que otimizar"</div>
+            <div class="example-item">"/marketing:seo-audit [URL] — faz uma auditoria completa dessa página e lista oportunidades de melhoria"</div>
+            <div class="example-item">"/marketing:email-sequence — cria uma sequência de 5 e-mails de nurture para leads que baixaram meu lead magnet sobre IA"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BRAND VOICE -->
+    <div class="plugin-card" id="brand-voice">
+      <div class="plugin-header">
+        <div class="plugin-number">03</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Brand Voice <span class="badge badge-high">Alta Prioridade</span> <span class="badge badge-partner">Tribe AI</span></div>
+          <div class="plugin-maker">Tribe AI (parceiro Anthropic) · 183K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Transforma materiais de marca dispersos em diretrizes aplicáveis pela IA automaticamente. Garante que todo conteúdo gerado seja consistente independente de quem está fazendo o prompt.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Como funciona</div>
+          <p class="info-text">Analisa documentos existentes — posts, propostas, apresentações — e extrai padrões de voz, vocabulário, tom e estrutura. Gera um guia de diretrizes que é aplicado automaticamente em todas as gerações de conteúdo subsequentes.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Casos de uso principais</div>
+          <p class="info-text">Consistência em conteúdo gerado por IA para times. Onboarding de novos colaboradores. Extrair conhecimento de marca que está só na cabeça de pessoas seniores e transformar em diretrizes aplicáveis.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Melhor forma de usar</div>
+          <p class="info-text">Faça upload de 5-10 posts que representam bem sua voz, sua bio, propostas comerciais e qualquer texto que soe "muito a sua cara". Deixe o plugin extrair os padrões e valide manualmente antes de ativar.</p>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">[Upload de materiais] "Analisa esses textos e cria um guia de voz de marca para minha consultoria de IA"</div>
+            <div class="example-item">"Agora que tem minha voz configurada, escreve uma sequência de 5 posts sobre automação com IA no mesmo estilo"</div>
+            <div class="example-item">"Revisa esse texto que escrevi e aponta onde ele desvia da minha voz de marca"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALES -->
+    <div class="plugin-card" id="sales">
+      <div class="plugin-header">
+        <div class="plugin-number">04</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Sales <span class="badge badge-high">Alta Prioridade</span></div>
+          <div class="plugin-maker">Anthropic · 190K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Pesquisa prospects, prepara para calls, revisa pipeline, redige outreach e constrói battlecards competitivos. Funciona como um SDR e estrategista de vendas configurado com o seu processo.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Como funciona</div>
+          <p class="info-text">Conecta ao CRM e base de conhecimento. O comando /sales:call-prep consolida histórico do cliente, notícias recentes, posicionamento competitivo e sugestões de fechamento em um único briefing antes de cada reunião.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos principais</div>
+          <div class="cmd-list">
+            <span class="cmd">/sales:call-prep</span>
+            <span class="cmd">/sales:draft-outreach</span>
+            <span class="cmd">/sales:pipeline-review</span>
+          </div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Melhor forma de usar</div>
+          <p class="info-text">Configure o ICP (perfil ideal de cliente), as principais objeções e como você as responde, e o seu processo de vendas nas settings do plugin. Conecte ao CRM via MCP para histórico automático. Use antes de CADA reunião.</p>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"/sales:call-prep — prepara um briefing para minha reunião de amanhã com a empresa X: histórico, dores prováveis e 3 perguntas-chave"</div>
+            <div class="example-item">"Escreve uma sequência de 3 mensagens de follow-up para um prospect que viu a proposta mas não respondeu há 5 dias"</div>
+            <div class="example-item">"Cria um battlecard comparando minha consultoria com as principais alternativas que meu prospect poderia considerar"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESIGN -->
+    <div class="plugin-card" id="design">
+      <div class="plugin-header">
+        <div class="plugin-number">05</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Design <span class="badge badge-high">Alta Prioridade</span></div>
+          <div class="plugin-maker">Anthropic · 349K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Acelera fluxos de trabalho de design — critique estruturado, gestão de sistema de design, UX writing, auditorias de acessibilidade, síntese de pesquisa com usuários e handoff para desenvolvimento.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Como funciona</div>
+          <p class="info-text">Trabalha em conjunto com o Figma (via conector MCP) para acessar arquivos, gerar briefs criativos, variações de copy e documentação de decisões de design. Traz frameworks estruturados de critique e análise de acessibilidade.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Principais capacidades</div>
+          <p class="info-text">Critique de interfaces, UX writing com variações, auditoria de acessibilidade (contraste, hierarquia, legibilidade), síntese de pesquisa com usuários, documentação de decisões de design.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Melhor forma de usar</div>
+          <p class="info-text">Conecte ao Figma via MCP para acesso direto a arquivos. Configure sua identidade visual nas settings. Útil tanto para revisar materiais próprios quanto para auditar materiais de clientes antes da entrega.</p>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"Faz uma critique desse carrossel de Instagram — o que está funcionando e o que precisa melhorar em hierarquia visual e legibilidade?"</div>
+            <div class="example-item">"Escreve 3 variações de UX copy para o botão de CTA dessa landing page, do mais direto ao mais persuasivo"</div>
+            <div class="example-item">"Faz uma auditoria de acessibilidade desse material e lista os problemas por prioridade (crítico / importante / melhoria)"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- PLUGINS PRIORIDADE MÉDIA -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">Expansão de Capacidades</div>
+      <div class="section-title">Plugins de Prioridade Média</div>
+      <p class="section-desc">Plugins que agregam valor significativo conforme o negócio cresce ou quando você começa a oferecer serviços mais abrangentes para clientes.</p>
+    </div>
+
+    <!-- FINANCE -->
+    <div class="plugin-card" id="finance">
+      <div class="plugin-header">
+        <div class="plugin-number">06</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Finance <span class="badge badge-mid">Prioridade Média</span></div>
+          <div class="plugin-maker">Anthropic · 240K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Análise de dados financeiros, modelagem e acompanhamento de KPIs. Cobre o ciclo completo de finanças operacionais — de lançamentos contábeis até demonstrações financeiras e apresentações para gestão.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos principais</div>
+          <div class="cmd-list">
+            <span class="cmd">/finance:reconciliation</span>
+            <span class="cmd">/finance:model</span>
+            <span class="cmd">/finance:kpi-report</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"/finance:reconciliation — faz a conciliação do mês comparando receitas esperadas vs realizadas e aponta divergências"</div>
+            <div class="example-item">"Analisa essa planilha de fluxo de caixa dos últimos 6 meses e me diz onde estão os maiores riscos de liquidez"</div>
+            <div class="example-item">"Cria um modelo de precificação para meu serviço considerando custos fixos de R$8k/mês e meta de margem de 60%"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DATA -->
+    <div class="plugin-card" id="data">
+      <div class="plugin-header">
+        <div class="plugin-number">07</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Data <span class="badge badge-mid">Prioridade Média</span></div>
+          <div class="plugin-maker">Anthropic · 275K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Escreve SQL, explora datasets e gera insights. Constrói visualizações e dashboards a partir de dados brutos. Funciona como um analista de dados especializado sem exigir conhecimento técnico para operação básica.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos principais</div>
+          <div class="cmd-list">
+            <span class="cmd">/data:write-query</span>
+            <span class="cmd">/data:visualize</span>
+            <span class="cmd">/data:insight-report</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"Escreve uma query SQL para me mostrar os clientes que não compraram nos últimos 90 dias, agrupados por valor total histórico"</div>
+            <div class="example-item">"Analisa esse CSV de vendas e me mostra quais produtos têm maior margem e menor volume — onde está a oportunidade?"</div>
+            <div class="example-item">"Cria um dashboard visual com a evolução de MRR dos últimos 12 meses com projeção para os próximos 3"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPERATIONS -->
+    <div class="plugin-card" id="operations">
+      <div class="plugin-header">
+        <div class="plugin-number">08</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Operations <span class="badge badge-mid">Prioridade Média</span></div>
+          <div class="plugin-maker">Anthropic · 205K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Otimiza operações de negócio — gestão de fornecedores, documentação de processos, gestão de mudanças, planejamento de capacidade e rastreamento de compliance. Ideal para mapear e documentar processos antes de automatizá-los.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos principais</div>
+          <div class="cmd-list">
+            <span class="cmd">/ops:process-doc</span>
+            <span class="cmd">/ops:vendor-review</span>
+            <span class="cmd">/ops:change-plan</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"/ops:process-doc — documenta o processo completo de onboarding de novos clientes da minha consultoria, do primeiro contato até a entrega"</div>
+            <div class="example-item">"/ops:vendor-review — compara essas 3 propostas de ferramentas de automação e me diz os trade-offs de cada uma"</div>
+            <div class="example-item">"Analisa minha capacidade atual e me diz onde estão os gargalos para escalar para 10 clientes simultâneos"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMER SUPPORT -->
+    <div class="plugin-card" id="customer-support">
+      <div class="plugin-header">
+        <div class="plugin-number">09</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Customer Support <span class="badge badge-mid">Prioridade Média</span></div>
+          <div class="plugin-maker">Anthropic · 99K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Triagem de tickets, redação de respostas, escalação de problemas, pesquisa de contexto do cliente e transformação de problemas resolvidos em artigos de base de conhecimento automaticamente.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Melhor forma de usar</div>
+          <p class="info-text">Configure com seu FAQ, políticas de atendimento e histórico de problemas comuns. Conecte ao seu e-mail para triagem automática. Com o tempo, constrói uma base de conhecimento a partir das resoluções acumuladas.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos mais usados</div>
+          <div class="cmd-list">
+            <span class="cmd">/support:triage</span>
+            <span class="cmd">/support:draft-response</span>
+            <span class="cmd">/support:to-kb-article</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"Esse cliente está reclamando de um problema na automação — pesquisa o histórico dele, identifica a causa provável e rascunha uma resposta com próximos passos"</div>
+            <div class="example-item">"Transforma os últimos 10 tickets resolvidos em artigos de FAQ para minha base de conhecimento"</div>
+            <div class="example-item">"Classifica esse e-mail como urgente/normal/baixa prioridade e sugere a resposta adequada"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENTERPRISE SEARCH -->
+    <div class="plugin-card" id="enterprise-search">
+      <div class="plugin-header">
+        <div class="plugin-number">10</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Enterprise Search <span class="badge badge-mid">Prioridade Média</span></div>
+          <div class="plugin-maker">Anthropic · 150K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Busca unificada em todas as ferramentas e documentos da empresa — e-mails, chats, documentos e wikis. Em vez de abrir 5 ferramentas diferentes, você pergunta em linguagem natural e o plugin busca em tudo simultaneamente.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Melhor forma de usar</div>
+          <p class="info-text">Conecte pelo menos Google Drive + Gmail + Notion. O valor aumenta com o tempo conforme mais documentos são indexados. Combine com o Productivity para busca inteligente de contexto de clientes e projetos.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos mais usados</div>
+          <div class="cmd-list">
+            <span class="cmd">/search:find</span>
+            <span class="cmd">/search:summarize-topic</span>
+            <span class="cmd">/search:recent-activity</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"Encontra tudo que tenho sobre o cliente João Silva — e-mails, propostas, documentos de projeto e mensagens"</div>
+            <div class="example-item">"Busca em todos os meus materiais o processo de onboarding que descrevi em alguma conversa ou documento"</div>
+            <div class="example-item">"Me mostra todas as propostas que enviei no último trimestre e quais foram aceitas, rejeitadas ou estão pendentes"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCT MANAGEMENT -->
+    <div class="plugin-card" id="product-mgmt">
+      <div class="plugin-header">
+        <div class="plugin-number">11</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Product Management <span class="badge badge-mid">Prioridade Média</span></div>
+          <div class="plugin-maker">Anthropic · 214K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Escreve feature specs, planeja roadmaps e sintetiza pesquisas com usuários. Gera atualizações para stakeholders e análises competitivas. Útil para organizar feedback de clientes e comunicar progresso.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos principais</div>
+          <div class="cmd-list">
+            <span class="cmd">/pm:stakeholder-update</span>
+            <span class="cmd">/pm:synthesize-research</span>
+            <span class="cmd">/pm:competitive-brief</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"/pm:synthesize-research — pega essas 15 notas de entrevistas com clientes e me diz quais são as 5 principais dores recorrentes"</div>
+            <div class="example-item">"/pm:competitive-brief — cria uma análise competitiva entre meu serviço e os 3 principais concorrentes em consultoria de IA"</div>
+            <div class="example-item">"/pm:stakeholder-update — escreve um update mensal para meus clientes ativos sobre o progresso dos projetos"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PDF VIEWER -->
+    <div class="plugin-card" id="pdf-viewer">
+      <div class="plugin-header">
+        <div class="plugin-number">12</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">PDF Viewer <span class="badge badge-mid">Prioridade Média</span></div>
+          <div class="plugin-maker">Anthropic · 24K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Visualizador interativo de PDFs dentro do Cowork — com anotações, assinaturas, preenchimento de formulários e marcações visuais. A diferença da análise comum de PDF é o feedback visual em tempo real sobre o que está sendo feito.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Melhor forma de usar</div>
+          <p class="info-text">Ideal para fluxos com documentos que precisam ser preenchidos, assinados ou marcados — propostas, contratos, formulários de onboarding de clientes, NDAs. Combina com o plugin Legal para revisão com anotações visuais.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos mais usados</div>
+          <div class="cmd-list">
+            <span class="cmd">/pdf:annotate</span>
+            <span class="cmd">/pdf:fill-form</span>
+            <span class="cmd">/pdf:sign</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"Abre essa proposta em PDF, destaca os campos que o cliente precisa preencher e prepara para envio com minha assinatura"</div>
+            <div class="example-item">"Visualiza esse contrato, marca em amarelo as cláusulas que precisam de revisão e gera um resumo das anotações"</div>
+            <div class="example-item">"Preenche esse formulário de briefing em PDF com as informações do novo cliente e salva a versão final"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- OUTROS PLUGINS -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">Referência Completa</div>
+      <div class="section-title">Demais Plugins do Diretório</div>
+    </div>
+
+    <!-- LEGAL -->
+    <div class="plugin-card" id="legal">
+      <div class="plugin-header">
+        <div class="plugin-number">13</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Legal <span class="badge badge-low">Prioridade Baixa</span></div>
+          <div class="plugin-maker">Anthropic · 199K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Acelera revisão de contratos, triagem de NDAs e fluxos de compliance para equipes jurídicas. Executa revisão cláusula por cláusula com flags verde/amarelo/vermelho. Outputs devem ser revisados por advogado.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos mais usados</div>
+          <div class="cmd-list">
+            <span class="cmd">/legal:review-contract</span>
+            <span class="cmd">/legal:nda-triage</span>
+            <span class="cmd">/legal:compliance-check</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"/legal:review-contract — revisa esse contrato e aponta cláusulas de risco vermelho que preciso negociar"</div>
+            <div class="example-item">"Compara esse NDA com meu modelo padrão e me diz o que mudou e o que pode ser problemático"</div>
+            <div class="example-item">"/legal:compliance-check — verifica se esse contrato de dados está alinhado com a LGPD"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HR -->
+    <div class="plugin-card" id="hr">
+      <div class="plugin-header">
+        <div class="plugin-number">14</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Human Resources <span class="badge badge-low">Prioridade Baixa</span></div>
+          <div class="plugin-maker">Anthropic · 118K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Agiliza operações de pessoas — recrutamento, onboarding, avaliações de performance, análise de compensação e orientação de políticas. Útil quando começar a contratar ou oferecer como serviço para clientes.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos mais usados</div>
+          <div class="cmd-list">
+            <span class="cmd">/hr:draft-offer</span>
+            <span class="cmd">/hr:onboarding-plan</span>
+            <span class="cmd">/hr:comp-analysis</span>
+            <span class="cmd">/hr:interview-prep</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"/hr:draft-offer — cria uma carta de oferta para um assistente de marketing júnior, 40h semanais, R$3.500/mês"</div>
+            <div class="example-item">"/hr:onboarding-plan — cria um plano de 30-60-90 dias para meu primeiro colaborador na consultoria"</div>
+            <div class="example-item">"/hr:interview-prep — plano de entrevista com perguntas e scorecard para contratar especialista em automação com IA"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENGINEERING -->
+    <div class="plugin-card" id="engineering">
+      <div class="plugin-header">
+        <div class="plugin-number">15</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Engineering <span class="badge badge-low">Prioridade Baixa</span></div>
+          <div class="plugin-maker">Anthropic · 260K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Agiliza fluxos de trabalho de engenharia — standups, code review, decisões de arquitetura, resposta a incidentes e documentação técnica. Gera documentação que vai diretamente para repositórios, sistemas de tickets e wikis.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos mais usados</div>
+          <div class="cmd-list">
+            <span class="cmd">/eng:write-adr</span>
+            <span class="cmd">/eng:standup-summary</span>
+            <span class="cmd">/eng:postmortem</span>
+            <span class="cmd">/eng:review-pr</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"/eng:write-adr — escreve um ADR explicando por que escolhi n8n em vez de Make para automatizar o processo desse cliente"</div>
+            <div class="example-item">"/eng:postmortem — documenta esse incidente de automação: o que aconteceu, causa raiz e como prevenir"</div>
+            <div class="example-item">"Documenta essa automação — como funciona, quais triggers tem e o que fazer se ela falhar"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- APOLLO -->
+    <div class="plugin-card" id="apollo">
+      <div class="plugin-header">
+        <div class="plugin-number">16</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Apollo <span class="badge badge-partner">Apollo.io</span></div>
+          <div class="plugin-maker">Apollo.io (parceiro) · 81K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Pesquisa contatos, enriquece leads e carrega sequências de outreach com Apollo — integração MCP em um clique. Conecta à base de 275M+ contatos B2B do Apollo.io diretamente pelo Claude. Requer conta ativa no Apollo.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos mais usados</div>
+          <div class="cmd-list">
+            <span class="cmd">/apollo:prospect</span>
+            <span class="cmd">/apollo:enrich-lead</span>
+            <span class="cmd">/apollo:load-sequence</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"/apollo:prospect — encontra 20 donos de pequenas empresas de serviços em Curitiba com 1-10 funcionários"</div>
+            <div class="example-item">"/apollo:enrich-lead — enriquece esse contato com cargo, empresa, telefone e e-mail verificado"</div>
+            <div class="example-item">"/apollo:load-sequence — adiciona esses 5 leads à minha sequência de outreach de consultoria de IA"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMON ROOM -->
+    <div class="plugin-card" id="common-room">
+      <div class="plugin-header">
+        <div class="plugin-number">17</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Common Room <span class="badge badge-partner">Common Room</span></div>
+          <div class="plugin-maker">Common Room (parceiro) · 74K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Transforma o Common Room na sua central de inteligência GTM. Pesquisa contas e contatos, prepara briefings para reuniões com sinais de intenção de compra de múltiplas fontes. Requer conta ativa no Common Room.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos mais usados</div>
+          <div class="cmd-list">
+            <span class="cmd">/cr:account-research</span>
+            <span class="cmd">/cr:call-brief</span>
+            <span class="cmd">/cr:pipeline-signals</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"/cr:account-research — pesquisa empresa X e me diz quais sinais de intenção está mostrando: o que leem, pesquisam ou discutem"</div>
+            <div class="example-item">"/cr:call-brief — prepara briefing para reunião com conta Y: participantes, histórico de interações e pontos de abertura"</div>
+            <div class="example-item">"/cr:pipeline-signals — me mostra quais contas do pipeline têm mais atividade recente e precisam de follow-up agora"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLACK -->
+    <div class="plugin-card" id="slack">
+      <div class="plugin-header">
+        <div class="plugin-number">18</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Slack by Salesforce <span class="badge badge-partner">Salesforce</span></div>
+          <div class="plugin-maker">Salesforce (parceiro) · 76K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Integração completa do Slack dentro do Claude Cowork — busca mensagens, envia comunicações, gerencia canvases e centraliza a comunicação sem sair do Claude. Requer workspace Slack ativo e autorização.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos mais usados</div>
+          <div class="cmd-list">
+            <span class="cmd">/slack:summarize-channel</span>
+            <span class="cmd">/slack:send-message</span>
+            <span class="cmd">/slack:create-canvas</span>
+            <span class="cmd">/slack:search</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"/slack:summarize-channel #projetos — resumo das últimas 48h e o que precisa de ação minha"</div>
+            <div class="example-item">"/slack:send-message #clientes — informa que o processo de onboarding foi atualizado e já está disponível"</div>
+            <div class="example-item">"/slack:create-canvas — plano de implementação de IA para o cliente X organizado por fases e entregáveis"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BIO RESEARCH -->
+    <div class="plugin-card" id="bio">
+      <div class="plugin-header">
+        <div class="plugin-number">19</div>
+        <div class="plugin-title-group">
+          <div class="plugin-name">Bio Research <span class="badge badge-no">Não Relevante</span></div>
+          <div class="plugin-maker">Anthropic · 19K instalações</div>
+        </div>
+      </div>
+      <div class="plugin-body">
+        <div class="info-block">
+          <div class="info-label">O que é</div>
+          <p class="info-text">Conecta o Claude a ferramentas e bancos de dados de pesquisa pré-clínica — busca de literatura científica, análise genômica e identificação de alvos terapêuticos. Voltado exclusivamente para profissionais de ciências da vida, pesquisa biomédica e biotecnologia. Sem aplicação direta para consultoria de IA.</p>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Comandos mais usados</div>
+          <div class="cmd-list">
+            <span class="cmd">/bio:literature-search</span>
+            <span class="cmd">/bio:target-analysis</span>
+            <span class="cmd">/bio:genomics-query</span>
+          </div>
+        </div>
+        <div class="info-block full" style="grid-column: 1/-1;">
+          <div class="info-label">Exemplos práticos</div>
+          <div class="examples-list">
+            <div class="example-item">"/bio:literature-search — busca os últimos 12 meses de literatura sobre inibidores de KRAS e sintetiza achados pré-clínicos"</div>
+            <div class="example-item">"/bio:target-analysis — analisa esse dataset genômico e identifica possíveis alvos terapêuticos"</div>
+            <div class="example-item">"/bio:literature-search — revisa mecanismos de resistência ao tratamento X e mapeia abordagens sendo investigadas"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- GUIA DE CONFIGURAÇÃO -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="section" id="config-global">
+    <div class="section-header">
+      <div class="section-eyebrow">Guia de Configuração</div>
+      <div class="section-title">Stack Recomendado — Setup Completo</div>
+      <p class="section-desc">Guia passo a passo para configurar os 5 plugins prioritários no contexto de uma consultoria de IA para empreendedores e pequenas equipes.</p>
+    </div>
+
+    <div class="callout callout-info" style="margin-bottom:32px;">
+      <span class="callout-icon">ℹ️</span>
+      <span><strong>Pré-requisito:</strong> Claude Cowork instalado (claude.com/download). Acesse Personalizar → Navegar por Plugins para instalar cada plugin. Após instalar, clique em Personalizar no plugin para abrir o assistente de configuração guiada.</span>
+    </div>
+
+    <!-- GLOBAL -->
+    <div class="config-card">
+      <div class="config-card-header">
+        <div class="config-icon" style="background:rgba(124,106,247,0.2);">🌐</div>
+        <div>
+          <div class="config-card-title">Instruções Globais do Cowork</div>
+          <div class="config-card-subtitle">Settings → Cowork → Global Instructions · Aplicado a todos os plugins</div>
+        </div>
+      </div>
+      <div class="config-card-body">
+        <p class="info-text" style="margin-bottom:14px;">Configure antes de qualquer plugin. É o contexto base que o Claude usa em todas as interações do Cowork.</p>
+        <div class="code-block"><span class="key">Meu nome é</span> Rapha Luna. Sou empreendedor e consultor de IA especializado
+em ajudar empreendedores solo e pequenas equipes a implementar 
+inteligência artificial nos seus negócios.
+
+<span class="key">Público-alvo:</span> empreendedores solo ou equipes de até 10 pessoas, 
+em qualquer nicho, faturamento entre R$5k e R$100k/mês.
+
+<span class="key">Posicionamento:</span> praticidade e resultado mensurável. 
+Não vendo teoria — vendo implementação real de IA.
+
+<span class="key">Canais de conteúdo:</span> Instagram e TikTok.
+
+<span class="key">Tom:</span> direto, acessível, sem jargão técnico excessivo, 
+linguagem de parceiro de negócio.
+
+<span class="key">Moeda:</span> Real (BRL). <span class="key">Fuso:</span> Brasília (BRT). <span class="key">Idioma:</span> Português brasileiro.</div>
+      </div>
+    </div>
+
+    <!-- CONFIG PRODUCTIVITY -->
+    <div class="config-card" id="config-productivity">
+      <div class="config-card-header">
+        <div class="config-icon" style="background:rgba(72,187,120,0.2);">✅</div>
+        <div>
+          <div class="config-card-title">Plugin: Productivity</div>
+          <div class="config-card-subtitle">Objetivo: Claude como chief of staff — sabe quem são seus clientes, o que está em andamento e o que precisa de atenção</div>
+        </div>
+      </div>
+      <div class="config-card-body">
+        <div class="config-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Inicialize o sistema</div>
+            <div class="step-desc">Na primeira sessão após instalar, rode o comando de inicialização:</div>
+            <div class="code-block"><span class="cmd">/productivity:start</span></div>
+          </div>
+        </div>
+        <div class="config-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Alimente a memória de contexto</div>
+            <div class="step-desc">Após o /start, ensine o Claude o seu vocabulário de trabalho:</div>
+            <div class="code-block"><span class="key">CLIENTES ATIVOS:</span> [liste seus clientes com nome e projeto]
+
+<span class="key">PROJETOS EM ANDAMENTO:</span> [liste com status atual]
+
+<span class="key">TERMINOLOGIA INTERNA:</span>
+- "diagnóstico" = sessão inicial de mapeamento de processos
+- "sprint de implementação" = 2 semanas de configuração de ferramentas
+- "entregável" = documento, automação ou treinamento ao cliente
+
+<span class="key">FERRAMENTAS QUE USO:</span> [ex: n8n, Make, Notion, etc.]
+
+<span class="key">RITMO DE TRABALHO:</span>
+- Segunda: planejamento semanal
+- Sexta: revisão e fechamento
+- Foco: 8h-12h</div>
+          </div>
+        </div>
+        <div class="config-step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">Configure o ciclo semanal</div>
+            <div class="step-desc">Toda segunda de manhã: <code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-size:12px;color:var(--accent)">/productivity:update --comprehensive</code> para varrer e-mail e calendário. Toda sexta: <code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-size:12px;color:var(--accent)">/productivity:update</code> para triar pendências.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIG MARKETING -->
+    <div class="config-card" id="config-marketing">
+      <div class="config-card-header">
+        <div class="config-icon" style="background:rgba(246,173,85,0.2);">📣</div>
+        <div>
+          <div class="config-card-title">Plugin: Marketing</div>
+          <div class="config-card-subtitle">Objetivo: Claude como estrategista e produtor de conteúdo que já conhece seu público e canais</div>
+        </div>
+      </div>
+      <div class="config-card-body">
+        <div class="config-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Configure voz e público nas settings do plugin</div>
+            <div class="code-block"><span class="key">NEGÓCIO:</span> Consultoria de IA para empreendedores solo e pequenas equipes.
+
+<span class="key">PÚBLICO-ALVO:</span>
+- Empreendedores solo ou equipes de até 10 pessoas
+- Qualquer nicho de negócio
+- Dor principal: perda de tempo em tarefas repetitivas
+- Nível de IA: iniciante a intermediário
+- Motivação: resultado prático, não tecnologia
+
+<span class="key">CANAIS:</span> Instagram e TikTok
+
+<span class="key">FORMATOS:</span>
+- Instagram: carrosséis 7-10 slides, Reels, Stories
+- TikTok: 30-90 segundos, educativo/demonstração
+
+<span class="key">PILARES DE CONTEÚDO:</span>
+1. Educação: como usar IA no negócio
+2. Cases: antes e depois de implementações
+3. Ferramentas: o que usar e como
+4. Bastidores: processo da consultoria</div>
+          </div>
+        </div>
+        <div class="config-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Configure métricas para relatórios</div>
+            <div class="code-block"><span class="key">MÉTRICAS PRIORITÁRIAS:</span>
+- Instagram: alcance, saves, compartilhamentos, visitas ao perfil
+- TikTok: visualizações, retenção média, seguidores ganhos
+- Negócio: leads gerados pelo conteúdo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIG BRAND VOICE -->
+    <div class="config-card" id="config-brand">
+      <div class="config-card-header">
+        <div class="config-icon" style="background:rgba(79,209,197,0.2);">🎙️</div>
+        <div>
+          <div class="config-card-title">Plugin: Brand Voice</div>
+          <div class="config-card-subtitle">Objetivo: garantir que todo conteúdo gerado soa como você — não como IA genérica</div>
+        </div>
+      </div>
+      <div class="config-card-body">
+        <div class="config-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Reúna seus materiais de marca</div>
+            <div class="step-desc">Separe antes de configurar: 5-10 posts que representam bem sua voz, bio de todas as redes, uma proposta comercial enviada, qualquer texto que soe "muito a sua cara".</div>
+          </div>
+        </div>
+        <div class="config-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Faça o upload e extraia os padrões</div>
+            <div class="code-block">Analisa esses materiais e extrai as diretrizes da minha voz de marca:
+[cole os textos ou faça upload dos documentos]
+
+Identifique:
+1. Tom geral (formal/informal, energia, postura)
+2. Vocabulário frequente
+3. Palavras e expressões que NUNCA uso
+4. Estrutura típica dos textos
+5. Como trato o público (você, tu, vocês)
+6. Tipo de exemplos e analogias que uso</div>
+          </div>
+        </div>
+        <div class="config-step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">Adicione restrições manualmente</div>
+            <div class="code-block"><span class="key">EVITAR SEMPRE:</span>
+Palavras: "revolucionário", "disruptivo", "game-changer",
+"potencializar", "alavancar"
+Frases motivacionais genéricas
+Excesso de exclamações
+Jargão técnico sem explicação
+
+<span class="key">USAR SEMPRE:</span>
+Exemplos concretos com números quando possível
+Linguagem de "parceiro" não de "guru"
+Foco em resultado prático, não em tecnologia</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIG SALES -->
+    <div class="config-card" id="config-sales">
+      <div class="config-card-header">
+        <div class="config-icon" style="background:rgba(252,129,129,0.2);">💼</div>
+        <div>
+          <div class="config-card-title">Plugin: Sales</div>
+          <div class="config-card-subtitle">Objetivo: Claude como SDR e estrategista de vendas no seu processo e estilo</div>
+        </div>
+      </div>
+      <div class="config-card-body">
+        <div class="config-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Configure o contexto de vendas</div>
+            <div class="code-block"><span class="key">PROCESSO DE VENDAS:</span>
+Etapas: Descoberta → Diagnóstico (30min grátis) → 
+        Proposta → Negociação → Onboarding
+
+<span class="key">OFERTA PRINCIPAL:</span> [descreva serviço, entregáveis e preço]
+
+<span class="key">PERFIL IDEAL DE CLIENTE (ICP):</span>
+- Empreendedor solo ou equipe até 10 pessoas
+- Faturamento mínimo: R$10k/mês
+- Usa pelo menos 3 ferramentas digitais
+- Sente que perde tempo em tarefas repetitivas
+
+<span class="key">OBJEÇÕES E RESPOSTAS:</span>
+- "É caro": foco no ROI — quanto perde hoje sem isso
+- "Não entendo de tecnologia": esse é meu cliente ideal
+- "Já tentei IA": mostrar diferença de ter acompanhamento</div>
+          </div>
+        </div>
+        <div class="config-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Configure o template de call prep</div>
+            <div class="code-block"><span class="key">FORMATO DO BRIEFING:</span>
+1. Contexto da empresa/pessoa (2-3 linhas)
+2. O que já sei sobre o problema deles
+3. Hipóteses do que posso oferecer
+4. 3 perguntas-chave para fazer na reunião
+5. Possíveis objeções e como responder
+6. Próximo passo sugerido ao final da call</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIG DESIGN -->
+    <div class="config-card" id="config-design">
+      <div class="config-card-header">
+        <div class="config-icon" style="background:rgba(124,106,247,0.2);">🎨</div>
+        <div>
+          <div class="config-card-title">Plugin: Design</div>
+          <div class="config-card-subtitle">Objetivo: assistente de design para materiais próprios e auditoria de materiais de clientes</div>
+        </div>
+      </div>
+      <div class="config-card-body">
+        <div class="config-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Conecte ao Figma via MCP</div>
+            <div class="step-desc">Ao personalizar o plugin, ative o conector Figma (você já tem instalado) e autorize o acesso à sua conta. A partir daí o Claude consegue ler e interagir com seus arquivos diretamente.</div>
+          </div>
+        </div>
+        <div class="config-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Configure identidade visual e contexto</div>
+            <div class="code-block"><span class="key">IDENTIDADE VISUAL:</span>
+- Cores principais: [ex: primária #1A1A2E, destaque #00D4FF]
+- Fontes: [ex: Syne para títulos, DM Sans para corpo]
+- Estilo: moderno, clean, sem excessos decorativos
+
+<span class="key">MATERIAIS FREQUENTES:</span>
+- Carrosséis Instagram (1080x1080)
+- Capas de apresentação para clientes
+- Templates de proposta comercial
+- Infográficos de processo educativo
+
+<span class="key">FERRAMENTAS:</span> Figma, Canva</div>
+          </div>
+        </div>
+        <div class="config-step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">Configure critérios de auditoria para clientes</div>
+            <div class="code-block"><span class="key">AO REVISAR MATERIAIS, AVALIAR SEMPRE:</span>
+1. Hierarquia visual (o olho sabe onde ir primeiro?)
+2. Legibilidade (fontes, contraste, tamanho)
+3. Consistência (cores, espaçamentos, estilo)
+4. Acessibilidade (contraste mínimo 4.5:1)
+5. Clareza da mensagem (entendível em 5 segundos?)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLUXO SEMANAL -->
+  <section class="section" id="fluxo">
+    <div class="section-header">
+      <div class="section-eyebrow">Operação</div>
+      <div class="section-title">Fluxo Semanal com os 5 Plugins</div>
+      <p class="section-desc">Como os plugins trabalham juntos no dia a dia da consultoria.</p>
+    </div>
+
+    <div class="week-grid">
+      <div class="day-card">
+        <div class="day-name">Segunda</div>
+        <div class="day-task"><strong>/productivity:update --comprehensive</strong><br>Claude varre e-mail + agenda e monta lista de prioridades da semana</div>
+      </div>
+      <div class="day-card">
+        <div class="day-name">Ter / Qua</div>
+        <div class="day-task"><strong>Marketing + Brand Voice</strong><br>"Cria 3 ideias de carrossel baseadas nos pilares de conteúdo e no que está em alta em IA para negócios"</div>
+      </div>
+      <div class="day-card">
+        <div class="day-name">Quarta</div>
+        <div class="day-task"><strong>/sales:call-prep</strong><br>Briefing completo para reunião de quinta — histórico, dores prováveis, 3 perguntas-chave</div>
+      </div>
+      <div class="day-card">
+        <div class="day-name">Quinta</div>
+        <div class="day-task"><strong>Pós-reunião</strong><br>"Transcreve essas notas, identifica as dores principais e gera o rascunho da proposta" (Brand Voice garante o tom certo)</div>
+      </div>
+      <div class="day-card">
+        <div class="day-name">Sexta</div>
+        <div class="day-task"><strong>/productivity:update</strong><br>Triagem do que ficou pendente. "Quais follow-ups de vendas estão atrasados essa semana?"</div>
+      </div>
+      <div class="day-card">
+        <div class="day-name">Quando Necessário</div>
+        <div class="day-task"><strong>Design</strong><br>[upload de material] "Faz uma critique desse carrossel antes de eu postar" ou "Revisa esse material do cliente X"</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKLIST -->
+  <section class="section" id="checklist">
+    <div class="section-header">
+      <div class="section-eyebrow">Execução</div>
+      <div class="section-title">Checklist de Configuração</div>
+      <p class="section-desc">Execute nessa ordem. Configuração inicial leva aproximadamente 3-4 horas distribuídas em 3 semanas.</p>
+    </div>
+
+    <div class="check-week">Semana 1 — Base</div>
+    <div class="checklist" style="margin-bottom:24px;">
+      <div class="check-item"><div class="check-box"></div> Instalar os 5 plugins no Cowork desktop</div>
+      <div class="check-item"><div class="check-box"></div> Configurar as Instruções Globais do Cowork</div>
+      <div class="check-item"><div class="check-box"></div> Rodar /productivity:start e alimentar a memória inicial com clientes e projetos</div>
+      <div class="check-item"><div class="check-box"></div> Configurar contexto de público e canais no Marketing</div>
+    </div>
+
+    <div class="check-week">Semana 2 — Voz e Vendas</div>
+    <div class="checklist" style="margin-bottom:24px;">
+      <div class="check-item"><div class="check-box"></div> Reunir materiais para o Brand Voice (posts, textos, propostas)</div>
+      <div class="check-item"><div class="check-box"></div> Fazer upload e validar as diretrizes geradas</div>
+      <div class="check-item"><div class="check-box"></div> Configurar ICP e processo de vendas no Sales</div>
+      <div class="check-item"><div class="check-box"></div> Fazer o primeiro /sales:call-prep de uma reunião real</div>
+    </div>
+
+    <div class="check-week">Semana 3 — Design e Integração</div>
+    <div class="checklist">
+      <div class="check-item"><div class="check-box"></div> Conectar Figma ao plugin Design via MCP</div>
+      <div class="check-item"><div class="check-box"></div> Configurar identidade visual e tipos de materiais</div>
+      <div class="check-item"><div class="check-box"></div> Testar o fluxo completo: conteúdo → Brand Voice → critique Design</div>
+      <div class="check-item"><div class="check-box"></div> Ajustar o que não ficou certo com base no uso real</div>
+    </div>
+
+    <div class="callout callout-tip" style="margin-top:28px;">
+      <span class="callout-icon">🚀</span>
+      <span><strong>Importante:</strong> os plugins ficam melhores com o tempo. Cada correção de output, ajuste de diretriz ou adição de contexto calibra melhor o sistema para o seu negócio. Trate a configuração inicial como versão 1.0 — não precisa estar perfeita para começar.</span>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">Claude Plugins — Guia Completo</div>
+    <div class="footer-meta">Rapha Luna · Consultoria de IA · Abril 2026 · claude.com/plugins</div>
+  </footer>
+
+</main>
+
+<script>
+  // Active nav on scroll
+  const sections = document.querySelectorAll('[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+          if (link.getAttribute('href') === '#' + entry.target.id) {
+            link.classList.add('active');
+          }
+        });
+      }
+    });
+  }, { threshold: 0.3, rootMargin: '-10% 0px -60% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
